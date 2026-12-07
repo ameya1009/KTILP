@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useMemo, useState, useEffect } from "react";
+import { useRef, useState, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Float, Sparkles, MeshDistortMaterial, Html } from "@react-three/drei";
 import * as THREE from "three";
@@ -36,44 +36,63 @@ function FloatingTag({ position, text, dotColor, speed = 1.5, floatIntensity = 1
   );
 }
 
+const PREVIEW_VIDEO_SRC =
+  "https://assets.mixkit.co/videos/preview/mixkit-woman-explaining-something-during-a-video-call-41712-large.mp4";
+const CORE_VIDEO_SRC =
+  "https://assets.mixkit.co/videos/preview/mixkit-wavy-colorful-liquid-surface-background-loop-41640-large.mp4";
+
+const FLOATING_OBJECTS = Array.from({ length: 12 }, (_, index) => {
+  const s1 = Math.sin(index * 12.9898 + 1) * 43758.5453;
+  const s2 = Math.sin(index * 78.233 + 2) * 43758.5453;
+  const s3 = Math.sin(index * 39.346 + 3) * 43758.5453;
+  const r1 = s1 - Math.floor(s1);
+  const r2 = s2 - Math.floor(s2);
+  const r3 = s3 - Math.floor(s3);
+  return {
+    position: [
+      (r1 - 0.5) * 8,
+      (r2 - 0.5) * 8,
+      (r3 - 0.5) * 4 - 1,
+    ] as [number, number, number],
+    scale: r1 * 0.2 + 0.08,
+    color: index % 2 === 0 ? "#009ce0" : "#f36c21",
+    speed: r2 * 1.5 + 0.5,
+    wireframe: r3 > 0.6,
+  };
+});
+
+function createLoopVideo(src: string): HTMLVideoElement | null {
+  if (typeof document === "undefined") return null;
+  const vid = document.createElement("video");
+  vid.src = src;
+  vid.crossOrigin = "anonymous";
+  vid.loop = true;
+  vid.muted = true;
+  vid.playsInline = true;
+  return vid;
+}
+
 function CoursePreviewCard() {
-  const [video, setVideo] = useState<HTMLVideoElement | null>(null);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const vid = document.createElement("video");
-      vid.src = "https://assets.mixkit.co/videos/preview/mixkit-woman-explaining-something-during-a-video-call-41712-large.mp4";
-      vid.crossOrigin = "anonymous";
-      vid.loop = true;
-      vid.muted = true;
-      vid.playsInline = true;
-      vid.play().catch((err) => console.log("Card video play failed", err));
-      setVideo(vid);
-    }
-  }, []);
-
   return (
     <Float speed={1.5} floatIntensity={0.8} rotationIntensity={0.15}>
-      <group position={[3.3, -0.2, 0.6]}>
+      <group position={[2.25, -0.2, 0.6]}>
         <Html center distanceFactor={7}>
           <div className="w-[180px] sm:w-[225px] bg-white/70 backdrop-blur-xl border border-white/45 rounded-2xl p-2.5 shadow-[0_12px_40px_rgba(0,0,0,0.08)] hover:shadow-[0_16px_48px_rgba(0,0,0,0.15)] hover:scale-105 active:scale-95 transition-all duration-300 pointer-events-auto cursor-pointer border-b-[3px] border-b-gray-300/30">
             {/* Video Preview */}
             <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-gray-950 border border-white/20 mb-2 shadow-inner">
-              {video && (
-                <video
-                  src={video.src}
-                  loop
-                  muted
-                  autoPlay
-                  playsInline
-                  className="w-full h-full object-cover"
-                  ref={(el) => {
-                    if (el && el.paused) {
-                      el.play().catch(() => {});
-                    }
-                  }}
-                />
-              )}
+              <video
+                src={PREVIEW_VIDEO_SRC}
+                loop
+                muted
+                autoPlay
+                playsInline
+                className="w-full h-full object-cover"
+                ref={(el) => {
+                  if (el && el.paused) {
+                    el.play().catch(() => {});
+                  }
+                }}
+              />
               {/* Pulsing Demo Badge */}
               <span className="absolute top-2 left-2 px-2 py-0.5 bg-black/60 backdrop-blur-md rounded-full text-[9px] font-extrabold text-white tracking-wide uppercase flex items-center gap-1 shadow-sm">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#f36c21] animate-ping" />
@@ -82,9 +101,9 @@ function CoursePreviewCard() {
             </div>
             {/* Course Information */}
             <div className="px-1 py-0.5">
-              <h4 className="text-[11px] sm:text-xs font-extrabold text-gray-800 leading-tight tracking-tight">
+              <p className="text-[11px] sm:text-xs font-extrabold text-gray-800 leading-tight tracking-tight">
                 English Speaking Masterclass
-              </h4>
+              </p>
               <p className="text-[9px] font-bold text-gray-400 tracking-wide mt-0.5 uppercase">
                 Udemy Top Course
               </p>
@@ -98,19 +117,6 @@ function CoursePreviewCard() {
 
 function FloatingObjects() {
   const group = useRef<THREE.Group>(null);
-  
-  const objects = useMemo(() => {
-    return Array.from({ length: 12 }).map(() => ({
-      position: [
-        (Math.random() - 0.5) * 8,
-        (Math.random() - 0.5) * 8,
-        (Math.random() - 0.5) * 4 - 1,
-      ] as [number, number, number],
-      scale: Math.random() * 0.2 + 0.08,
-      color: Math.random() > 0.5 ? "#009ce0" : "#f36c21", // Blue or Orange
-      speed: Math.random() * 1.5 + 0.5,
-    }));
-  }, []);
 
   useFrame((state) => {
     if (group.current) {
@@ -121,7 +127,7 @@ function FloatingObjects() {
 
   return (
     <group ref={group}>
-      {objects.map((obj, i) => (
+      {FLOATING_OBJECTS.map((obj, i) => (
         <Float key={i} speed={obj.speed} rotationIntensity={1.5} floatIntensity={2} position={obj.position}>
           <mesh scale={obj.scale}>
             <octahedronGeometry args={[1, 0]} />
@@ -129,7 +135,7 @@ function FloatingObjects() {
               color={obj.color} 
               emissive={obj.color}
               emissiveIntensity={0.3}
-              wireframe={Math.random() > 0.6}
+              wireframe={obj.wireframe}
               transparent
               opacity={0.7}
             />
@@ -145,21 +151,13 @@ function GlassOrb() {
   const blob1Ref = useRef<THREE.Mesh>(null);
   const blob2Ref = useRef<THREE.Mesh>(null);
   const blob3Ref = useRef<THREE.Mesh>(null);
-  const [video, setVideo] = useState<HTMLVideoElement | null>(null);
+  const [video] = useState<HTMLVideoElement | null>(() => createLoopVideo(CORE_VIDEO_SRC));
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const vid = document.createElement("video");
-      // Beautiful wavy colorful liquid surface video loop
-      vid.src = "https://assets.mixkit.co/videos/preview/mixkit-wavy-colorful-liquid-surface-background-loop-41640-large.mp4";
-      vid.crossOrigin = "anonymous";
-      vid.loop = true;
-      vid.muted = true;
-      vid.playsInline = true;
-      vid.play().catch((err) => console.log("Core video play failed", err));
-      setVideo(vid);
+    if (video) {
+      video.play().catch(() => {});
     }
-  }, []);
+  }, [video]);
 
   useFrame((state) => {
     const { x, y } = state.pointer;
@@ -248,20 +246,20 @@ function GlassOrb() {
       </mesh>
 
       {/* Dynamic Course Keyword Tags floating around the orb */}
-      <FloatingTag position={[-2.8, 1.4, 0.4]} text="English Fluency" dotColor="#009ce0" speed={1.2} floatIntensity={0.8} />
-      <FloatingTag position={[-2.8, -1.2, 0.6]} text="Mindfulness" dotColor="#f36c21" speed={1.5} floatIntensity={1.0} />
-      <FloatingTag position={[2.8, 1.6, 0.3]} text="Communication" dotColor="#fcb913" speed={1.3} floatIntensity={0.9} />
-      <FloatingTag position={[-1.2, -2.4, 0.5]} text="App Security" dotColor="#009ce0" speed={1.4} floatIntensity={0.7} />
-      <FloatingTag position={[-0.2, 2.7, 0.2]} text="Productivity" dotColor="#f36c21" speed={1.6} floatIntensity={1.1} />
-      <FloatingTag position={[2.4, -1.8, 0.4]} text="Storytelling" dotColor="#fcb913" speed={1.1} floatIntensity={0.8} />
+      <FloatingTag position={[-2.05, 1.35, 0.4]} text="English Fluency" dotColor="#009ce0" speed={1.2} floatIntensity={0.8} />
+      <FloatingTag position={[-2.05, -1.15, 0.6]} text="Mindfulness" dotColor="#f36c21" speed={1.5} floatIntensity={1.0} />
+      <FloatingTag position={[2.05, 1.55, 0.3]} text="Communication" dotColor="#fcb913" speed={1.3} floatIntensity={0.9} />
+      <FloatingTag position={[-1.05, -2.2, 0.5]} text="App Security" dotColor="#009ce0" speed={1.4} floatIntensity={0.7} />
+      <FloatingTag position={[-0.1, 2.35, 0.2]} text="Productivity" dotColor="#f36c21" speed={1.6} floatIntensity={1.1} />
+      <FloatingTag position={[1.95, -1.75, 0.4]} text="Storytelling" dotColor="#fcb913" speed={1.1} floatIntensity={0.8} />
     </group>
   );
 }
 
 export default function HeroScene() {
   return (
-    <div className="relative w-full h-full pointer-events-auto overflow-visible">
-      <Canvas camera={{ position: [0, 0, 7], fov: 45 }}>
+    <div className="relative w-full h-full pointer-events-auto overflow-visible" aria-label="Interactive 3D course showcase">
+      <Canvas camera={{ position: [0, 0, 8.2], fov: 45 }}>
         <ambientLight intensity={0.4} />
         <directionalLight position={[10, 10, 5]} intensity={1.2} color="#009ce0" />
         <directionalLight position={[-10, -10, -5]} intensity={0.8} color="#f36c21" />

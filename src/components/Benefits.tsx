@@ -101,7 +101,7 @@ export default function Benefits() {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-xl text-gray-600 font-medium"
           >
-            We don't just teach theory. We build careers with hands-on, practical skills that the industry actually needs.
+            We don&apos;t just teach theory. We build careers with hands-on, practical skills that the industry actually needs.
           </motion.p>
         </div>
 

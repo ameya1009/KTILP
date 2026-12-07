@@ -8,14 +8,16 @@ import Footer from "@/components/Footer";
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col bg-[--color-light-bg] text-[--color-brand-text] overflow-hidden">
+    <div className="flex min-h-screen flex-col bg-[--color-light-bg] text-[--color-brand-text] overflow-x-clip">
       <Navbar />
-      <Hero />
-      <Benefits />
-      <Courses />
-      <Testimonials />
-      <FAQ />
+      <main className="flex-1">
+        <Hero />
+        <Benefits />
+        <Courses />
+        <Testimonials />
+        <FAQ />
+      </main>
       <Footer />
-    </main>
+    </div>
   );
 }

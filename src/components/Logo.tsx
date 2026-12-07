@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 interface LogoProps {
   size?: "sm" | "md" | "lg";
   showText?: boolean;
