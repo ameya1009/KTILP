@@ -3,25 +3,9 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
+import { FAQS } from "../lib/catalog.mjs";
 
-const faqs = [
-  {
-    question: "Do I get lifetime access to the courses?",
-    answer: "Yes! Once you enroll in any of our courses on Udemy, you get lifetime access to the materials and any future updates.",
-  },
-  {
-    question: "Are these courses suitable for beginners?",
-    answer: "Absolutely. Most of our courses, including English Speaking and Storytelling, are designed from the ground up, starting from absolute basics and moving to advanced concepts.",
-  },
-  {
-    question: "Is there a refund policy?",
-    answer: "Yes, Udemy provides a 30-day money-back guarantee. If you are not satisfied with the course content, you can easily request a refund directly through their platform.",
-  },
-  {
-    question: "Do I get a certificate after completion?",
-    answer: "Yes, upon completing 100% of the videos and assignments in a course, you will receive a verifiable Certificate of Completion from Udemy.",
-  },
-];
+export const faqs = FAQS;
 
 export default function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
@@ -42,8 +26,11 @@ export default function FAQ() {
               className="border border-gray-200 rounded-2xl bg-gray-50 overflow-hidden"
             >
               <button
+                type="button"
+                aria-expanded={openIndex === index}
+                aria-controls={`faq-answer-${index}`}
                 onClick={() => setOpenIndex(openIndex === index ? null : index)}
-                className="w-full px-6 py-6 text-left flex justify-between items-center focus:outline-none"
+                className="w-full px-6 py-6 text-left flex justify-between items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[--color-brand-blue]"
               >
                 <span className="font-bold text-lg text-gray-900 pr-8">{faq.question}</span>
                 <ChevronDown 
@@ -54,6 +41,7 @@ export default function FAQ() {
               <AnimatePresence>
                 {openIndex === index && (
                   <motion.div
+                    id={`faq-answer-${index}`}
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}

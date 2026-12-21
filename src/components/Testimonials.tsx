@@ -34,7 +34,7 @@ export default function Testimonials() {
             viewport={{ once: true }}
             className="text-4xl md:text-5xl font-extrabold mb-6 text-gray-900"
           >
-            Don't Just Take <span className="text-gradient">Our Word For It</span>
+            Don&apos;t Just Take <span className="text-gradient">Our Word For It</span>
           </motion.h2>
           <p className="text-gray-600 text-lg font-medium">Join thousands of students who have already leveled up through our Udemy courses.</p>
         </div>
@@ -49,14 +49,14 @@ export default function Testimonials() {
               transition={{ duration: 0.6, delay: i * 0.2 }}
               className="p-8 rounded-2xl bg-white border border-gray-200 hover:border-[--color-brand-blue] hover:shadow-md transition-all"
             >
-              <div className="flex text-[--color-brand-yellow] mb-6 space-x-1">
+              <div className="flex text-[--color-brand-yellow] mb-6 space-x-1" aria-label="5 out of 5 stars">
                 {[...Array(5)].map((_, j) => (
-                  <svg key={j} className="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                  <svg key={j} aria-hidden="true" className="w-5 h-5 fill-current" viewBox="0 0 24 24">
                     <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
                   </svg>
                 ))}
               </div>
-              <p className="text-gray-600 mb-8 text-lg leading-relaxed font-medium">"{t.text}"</p>
+              <p className="text-gray-600 mb-8 text-lg leading-relaxed font-medium">&ldquo;{t.text}&rdquo;</p>
               <div className="flex items-center space-x-4">
                 <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[--color-brand-blue] to-[--color-brand-orange] p-[2px]">
                   <div className="w-full h-full bg-white rounded-full flex items-center justify-center text-gray-900 font-bold">
@@ -64,7 +64,7 @@ export default function Testimonials() {
                   </div>
                 </div>
                 <div>
-                  <h4 className="text-gray-900 font-bold">{t.name}</h4>
+                  <h3 className="text-gray-900 font-bold">{t.name}</h3>
                   <p className="text-gray-500 text-sm">{t.role}</p>
                 </div>
               </div>
